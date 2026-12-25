@@ -24,6 +24,25 @@
 #include <linux/susfs_def.h>
 #endif
 
+#if defined(CONFIG_UPROBES) && defined(CONFIG_KSU_SUSFS_SUS_MAP)
+static inline bool susfs_is_uprobes_vma(struct vm_area_struct *vma)
+{
+	const char *name;
+
+	if (vma->vm_file || !susfs_is_current_proc_umounted())
+		return false;
+	if (!vma->vm_ops || !vma->vm_ops->name)
+		return false;
+	name = vma->vm_ops->name(vma);
+	return name && !strcmp(name, "[uprobes]");
+}
+#else
+static inline bool susfs_is_uprobes_vma(struct vm_area_struct *vma)
+{
+	return false;
+}
+#endif
+
 #include <asm/elf.h>
 #include <asm/tlb.h>
 #include <asm/tlbflush.h>
@@ -512,6 +531,9 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
 	unsigned long start, end;
 	dev_t dev = 0;
 	const char *name = NULL;
+
+	if (susfs_is_uprobes_vma(vma))
+		return;
 
 	if (file) {
 		struct inode *inode = file_inode(vma->vm_file);
@@ -1110,6 +1132,8 @@ static void show_smap_vma(struct seq_file *m, void *v)
 #ifdef CONFIG_KSU_SUSFS_SUS_MAP
 	if (vma->vm_file && SUSFS_IS_INODE_SUS_MAP(file_inode(vma->vm_file)))
 		return;
+	if (susfs_is_uprobes_vma(vma))
+		return;
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_MAP
 
 	memset(&mss, 0, sizeof(mss));
@@ -1181,6 +1205,8 @@ static int show_smaps_rollup(struct seq_file *m, void *v)
 	for (vma = priv->mm->mmap; vma; vma = vma->vm_next) {
 #ifdef CONFIG_KSU_SUSFS_SUS_MAP
 		if (vma->vm_file && SUSFS_IS_INODE_SUS_MAP(file_inode(vma->vm_file)))
+			continue;
+		if (susfs_is_uprobes_vma(vma))
 			continue;
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_MAP
 		smap_gather_stats(vma, &mss);
@@ -1907,6 +1933,8 @@ static ssize_t pagemap_read(struct file *file, char __user *buf,
 #ifdef CONFIG_KSU_SUSFS_SUS_MAP
 		vma = find_vma(mm, start_vaddr);
 		if (vma && vma->vm_file && SUSFS_IS_INODE_SUS_MAP(file_inode(vma->vm_file)))
+			goto bypass_orig_flow;
+		if (vma && susfs_is_uprobes_vma(vma))
 			goto bypass_orig_flow;
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_MAP
 		ret = walk_page_range(mm, start_vaddr, end, &pagemap_ops, &pm);
