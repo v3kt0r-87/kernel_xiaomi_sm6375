@@ -8,7 +8,7 @@ rm -rf out/ "${KERNEL_NAME}-"*
 
 # AOSP Clang
 CLANG_BRANCH="mirror-goog-main-llvm-toolchain-source"
-CLANG_VERSION="clang-r614150"
+CLANG_VERSION="clang-r639965"
 CLANG_URL="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/${CLANG_BRANCH}/${CLANG_VERSION}.tgz"
 ARCHIVE_NAME="aosp-clang.tar.gz"
 
