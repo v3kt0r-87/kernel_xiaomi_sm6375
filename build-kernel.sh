@@ -85,6 +85,9 @@ MAKE_ARGS=(
     CROSS_COMPILE_COMPAT=arm-linux-androideabi-
 )
 
+# Setup/update KernelSU-Next (legacy)
+curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s legacy
+
 make "${MAKE_ARGS[@]}" "$KERNEL_DEFCONFIG" || { echo "Defconfig generation failed! Exiting..."; exit 1; }
 make -j$(nproc --all) "${MAKE_ARGS[@]}" Image dtbs || { echo "Kernel compilation failed! Exiting..."; exit 1; }
 
