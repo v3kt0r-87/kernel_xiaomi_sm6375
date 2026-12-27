@@ -2,7 +2,7 @@
 set -e
 
 # Clean previous build outputs
-KERNEL_NAME=$(tr -d '~- ' < localversion 2>/dev/null)
+KERNEL_NAME=$(tr -d '~ -' < localversion 2>/dev/null)
 KERNEL_NAME="${KERNEL_NAME:-THANGAN}"
 rm -rf out/ -- "${KERNEL_NAME}-"*
 
@@ -66,7 +66,7 @@ if [ ! -d "$TC_DIR" ]; then
     fi
 fi
 
-clear
+clear 2>/dev/null || true
 
 # Display initialization message
 echo -e "$blue***********************************************"
