@@ -1,10 +1,10 @@
 #!/bin/bash
-#set -e  
+set -e
 
 # Clean previous build outputs
-KERNEL_NAME=$(tr -d '~ ' < localversion 2>/dev/null)
+KERNEL_NAME=$(tr -d '~- ' < localversion 2>/dev/null)
 KERNEL_NAME="${KERNEL_NAME:-THANGAN}"
-rm -rf out/ "${KERNEL_NAME}-"*
+rm -rf out/ -- "${KERNEL_NAME}-"*
 
 # AOSP Clang
 CLANG_BRANCH="mirror-goog-main-llvm-toolchain-source"
@@ -23,6 +23,8 @@ KERNEL_DEFCONFIG=veux_defconfig
 export PATH="${TC_DIR}/bin:${TC_DIR}/gcc/bin:${TC_DIR}/gcc32/bin:${PATH}"
 export ARCH=arm64
 export SUBARCH=arm64
+export KBUILD_BUILD_USER=builder
+export KBUILD_BUILD_HOST=build-host
 
 LINKER="ld.lld"
 BUILD_START=$(date +"%s")
