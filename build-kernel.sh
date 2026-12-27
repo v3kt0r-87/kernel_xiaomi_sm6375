@@ -96,6 +96,7 @@ if [ ! -L "drivers/kernelsu" ]; then
 fi
 
 make "${MAKE_ARGS[@]}" "$KERNEL_DEFCONFIG" || { echo "Defconfig generation failed! Exiting..."; exit 1; }
+make "${MAKE_ARGS[@]}" headers_install || { echo "UAPI headers generation failed! Exiting..."; exit 1; }
 make -j$(nproc --all) "${MAKE_ARGS[@]}" Image dtbs || { echo "Kernel compilation failed! Exiting..."; exit 1; }
 
 # Verify kernel output before packaging
